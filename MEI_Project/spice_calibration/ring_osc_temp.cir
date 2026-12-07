@@ -1,0 +1,37 @@
+* 5-stage CMOS ring oscillator - frequency vs temperature sweep (LTspice)
+.param VDD=1.8
+VDD vdd 0 {VDD}
+
+* ---- Inverter subcircuit ----
+.subckt INV in out vdd
+M1 out in vdd vdd PCH W=1.8u L=0.18u AD=0.9p AS=0.9p PD=2.8u PS=2.8u
+M2 out in 0   0   NCH W=0.9u L=0.18u AD=0.45p AS=0.45p PD=1.9u PS=1.9u
+Cl out 0 50f
+.ends INV
+
+* ---- 5 inverters in a loop (odd number -> oscillates) ----
+X1 n1 n2 vdd INV
+X2 n2 n3 vdd INV
+X3 n3 n4 vdd INV
+X4 n4 n5 vdd INV
+X5 n5 n1 vdd INV
+
+* ---- Starter Level-1 models (~0.18 um) ----
+.model NCH NMOS (LEVEL=1 VTO=0.45 KP=170u GAMMA=0.4 PHI=0.8 LAMBDA=0.08 TOX=4n
++ CGSO=0.3n CGDO=0.3n CJ=1m CJSW=0.2n MJ=0.5 MJSW=0.3 PB=0.8)
+.model PCH PMOS (LEVEL=1 VTO=-0.45 KP=60u GAMMA=0.4 PHI=0.8 LAMBDA=0.1 TOX=4n
++ CGSO=0.3n CGDO=0.3n CJ=1m CJSW=0.2n MJ=0.5 MJSW=0.3 PB=0.8)
+
+* ---- Kick-start so the ring does not sit at VDD/2 ----
+.ic V(n1)=0
+
+.tran 1p 80n
+
+* ---- Measure frequency over 10 periods, skipping start-up ----
+.meas TRAN t1 WHEN V(n1)={VDD/2} RISE=5
+.meas TRAN t2 WHEN V(n1)={VDD/2} RISE=15
+.meas TRAN freq PARAM 10/(t2-t1)
+
+* ---- Temperature sweep: 25 to 150 C in 5 C steps ----
+.step temp 25 150 5
+.end
