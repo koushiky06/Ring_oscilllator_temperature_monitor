@@ -2,8 +2,6 @@
 
 A fully digital on-chip and case-mounted temperature monitoring system for power semiconductor devices (MOSFETs/IGBTs). The project models the complete end-to-end chain in simulation—from a 0.18 µm CMOS ring oscillator in SPICE and a 4-stage Foster electro-thermal buck-converter model in Python, to a synthesizable Gray-code synchronized Verilog frequency counter and fixed-point piecewise-linear lookup table (LUT) read-out circuit.
 
-**Author:** Yaramaddu Koushik (Roll No: 24EE01082)
-
 ---
 
 ## Overview & Key Results
